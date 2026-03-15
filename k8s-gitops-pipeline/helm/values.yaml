@@ -1,0 +1,45 @@
+# Application configuration
+# This file is automatically updated by Jenkins CI when a new image is built
+
+replicaCount: 2
+
+image:
+  repository: harbor.example.com/my-project/my-app
+  tag: "latest"            # Updated by Jenkins pipeline
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: harbor-pull-secret
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: nginx
+  host: app.example.com
+  tls:
+    enabled: true
+    secretName: app-tls
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilization: 70
+
+healthCheck:
+  path: /health
+  port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 15
